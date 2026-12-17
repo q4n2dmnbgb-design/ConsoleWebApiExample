@@ -30,6 +30,75 @@ namespace ConsoleApp4
             
         }
 
+        // םעולה אסינכרונית מבצעת בקשה ומחזירה משתמשים
+        public async Task<List<User>> GetUsersAsync()
+        {
+            try
+            {
+                HttpResponseMessage response = await _httpClient.GetAsync("/Users");
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    List<User> users = JsonSerializer.Deserialize<List<User>>(json, _jsonOptions);
+                    return users;
+                }
+                else
+                {
+                    throw new Exception($"Error:{((int)response.StatusCode)}- {response.StatusCode}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                
+                return null;
+            }
+        }
+
+        public async Task<User> GetUserByIdAsync(int id)
+        {
+            try
+            {
+                HttpResponseMessage response = await _httpClient.GetAsync($"/Users/{id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    string json = await response.Content.ReadAsStringAsync();
+                    User user = JsonSerializer.Deserialize<User>(json, _jsonOptions);
+                    return user;
+                }
+                else
+                {
+                    throw new Exception($"Error:{((int)response.StatusCode)}- {response.StatusCode}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+        }
+        
+        public async Task<bool> DeleteUserByIdAsync(int id)
+        {
+            try
+            {
+                HttpResponseMessage response = await _httpClient.DeleteAsync($"/Users/{id}");
+                if (response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine($"User {id} deleted successfully.");
+                    return true;
+                }
+                else
+                {
+                    throw new Exception($"Error:{((int)response.StatusCode)}- {response.StatusCode}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return false;
+            }
+        }
         /// <summary>
         /// פעולה אסינכרונית שמבצעת בקשת GET ל-API כדי לקבל רשימת משימות Todo.
         /// </summary>

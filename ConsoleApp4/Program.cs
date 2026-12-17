@@ -25,23 +25,51 @@ namespace ConsoleApp4
             #endregion
            
             
-            // יצירת מופע של המחלקה Service
             Service service = new Service();
-            // קריאה לפעולה GetTodosAsync כדי לקבל את רשימת המשימות Todo
+
             List<Todo> todos = await service.GetTodosAsync();
-            // בדיקה אם הרשימה שהתקבלה היא null (כלומר, לא התקבלה רשימת משימות)
+
             if (todos==null)
             {
                 Console.WriteLine("Failed to retrieve todos.");
                 return;
             }
-            // הדפסת פרטי כל משימה ברשימת המשימות שהתקבלה
             foreach (Todo t in todos.Where(t=>t.Completed==false))
                 Console.WriteLine($"Id: {t.Id}, Title: {t.TitleTodo}, Completed: {t.Completed}");
 
             Console.WriteLine("------------------------------------------");
             Post p = await service.GetPostsByIdAsync(3);
             Console.WriteLine($"Id: {p.Id}, Title: {p.Title}, Body: {p.Body}");
+            
+                // הצגת רשימת המשתתפים למסך 
+            Console.WriteLine("------------------------------------------");
+            List<User> users = await service.GetUsersAsync();
+
+            if (users == null)
+            {
+                Console.WriteLine("Failed to retrieve users.");
+                return;
+            }
+
+            foreach (User u in users)
+            {
+                Console.WriteLine($"Id: {u.Id}, Name: {u.Name}, Email: {u.Email}, City: {u.Address.City}");
+            }
+            
+            Console.WriteLine("------------------------------------------");
+// סעיף ד' - שליפת משתמש בודד לפי Id
+            User singleUser = await service.GetUserByIdAsync(1);
+            if (singleUser != null)
+            {
+                Console.WriteLine($"Single User -> Id: {singleUser.Id}, Name: {singleUser.Name}, City: {singleUser.Address.City}");
+            }
+
+            Console.WriteLine("------------------------------------------");
+// סעיף ה' - מחיקת משתמש לפי Id
+            await service.DeleteUserByIdAsync(1);
+            Console.WriteLine("Delete request sent for user 1.");
+    
+
         }
     }
 }
